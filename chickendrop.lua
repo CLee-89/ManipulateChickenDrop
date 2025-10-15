@@ -3,6 +3,8 @@
 --game ends when animal hits bottom
 --kenney.ln for free assets
 
+-- Creates and randomizes marbles depending on num_marbles
+-- Was going to make other things functions, but got lazy
 function randomizeMarbles(num_marbles, screen_width, marble_width, marble_height)
   local marbles = {}
 
@@ -19,6 +21,7 @@ function love.load()
   marble = love.graphics.newImage("assets/images/planet00.png")
   backgroundImage = love.graphics.newImage("assets/images/bg.png")
 
+  -- Powerup table, holds all powerup variables
   powerup = {
     image = love.graphics.newImage("assets/images/planet06.png"),
     cooldown = 15,
@@ -35,7 +38,7 @@ function love.load()
   slow_timer = 0
   is_slow = false
 
-
+  -- Scaling new picture to 150x150
   local desired_width = 150
   width_scale = desired_width / marble:getWidth()
   scaled_width = marble:getWidth() * width_scale
@@ -59,7 +62,7 @@ end
 -------------------------------------------------
 function love.mousepressed(x, y, button, istouch)
   if button == 1 then
-
+    -- Checks if powerup is clicked and slows fall speed if so
     if powerup.active then
       if x >= powerup.data.x and x <= powerup.data.x + scaled_width and
         y >= powerup.data.y and y <= powerup.data.y + scaled_height then
@@ -68,6 +71,7 @@ function love.mousepressed(x, y, button, istouch)
       end
     end
 
+    -- Check if marbles are clicked
     --print("left mouse clicked")
     for i, marble_data in ipairs(marbles) do
       if x >= marble_data.x and x <= marble_data.x + scaled_width and
@@ -85,19 +89,23 @@ end
 --UPDATE
 -------------------------------------------------
 function love.update(dt)
+  -- For every marble in table 'marbles' apply movement
   for i, marble_data in ipairs(marbles) do
     marble_data.y = marble_data.y + fall_speed * dt
 
+    -- End game if marble reaches bottom
     if marble_data.y + scaled_height >= love.graphics.getHeight() then
       --print("over the edge")
       love.event.quit()
     end
   end
 
+  -- Timer for powerup
   if not powerup.active then
     powerup.timer = powerup.timer + dt
   end
 
+  -- Spawns in power up when timer is up
   if not powerup.active and powerup.timer >= powerup.cooldown then
     powerup.data.x = math.random(0, love.graphics.getWidth() - scaled_width)
     powerup.data.y = -math.random(scaled_height, scaled_height * 2)
@@ -105,6 +113,7 @@ function love.update(dt)
     powerup.timer = 0
   end
 
+  -- Apply movement to powerup
   if powerup.active then
     powerup.data.y = powerup.data.y + fall_speed * dt
     if powerup.data.y + scaled_height >= love.graphics.getHeight() then
@@ -112,6 +121,7 @@ function love.update(dt)
     end
   end
 
+  -- Timer for slow effect
   if is_slow then
     fall_speed = slow_fall_speed
     slow_timer = slow_timer + dt
@@ -137,6 +147,7 @@ function love.draw()
   local scale_x = window_width / bg_width
   local scale_y = window_height / bg_height
 
+  -- Scaling background to window size
   love.graphics.draw(backgroundImage, 0, 0, 0, scale_x, scale_y)
 
   if powerup.active then
@@ -146,4 +157,5 @@ function love.draw()
   for i, marble_data in ipairs(marbles) do
     love.graphics.draw(marble, marble_data.x, marble_data.y, 0, width_scale, height_scale)
   end
+
 end
